@@ -53,6 +53,7 @@ import {
   saveDrafts,
   updateCaseOutcome,
 } from './utils/storage';
+import { installScrollStopGuard } from './utils/scrollGuard';
 import BottomNav from './components/BottomNav';
 import BayesWorkbench from './components/BayesWorkbench';
 import WeightsWorkbench from './components/WeightsWorkbench';
@@ -155,8 +156,10 @@ export default function App() {
       saveDrafts(latestDraftsRef.current);
     };
     window.addEventListener('pagehide', flushDrafts);
+    const uninstallScrollGuard = installScrollStopGuard();
     return () => {
       window.removeEventListener('pagehide', flushDrafts);
+      uninstallScrollGuard();
     };
   }, []);
 

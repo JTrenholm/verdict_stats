@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import ScrollSafeSlider from './ScrollSafeSlider';
 
 interface NumericSliderProps {
   id: string;
@@ -15,12 +16,6 @@ interface NumericSliderProps {
   /** When true, focusing the number box clears the default value so the user starts typing fresh */
   clearOnFocusIfUntouched?: boolean;
   onChange: (nextValue: number) => void;
-}
-
-function sliderFillStyle(value: number, min: number, max: number): React.CSSProperties {
-  const span = Math.max(1e-9, max - min);
-  const pct = Math.max(0, Math.min(100, ((value - min) / span) * 100));
-  return { '--slider-fill': `${pct.toFixed(1)}%` } as React.CSSProperties;
 }
 
 function formatDraftNumber(val: number, allowDecimal: boolean): string {
@@ -75,12 +70,12 @@ export default function NumericSlider({
     <div className="min-w-0">
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 pt-0.5">
-          <label
-            htmlFor={id}
+          <span
+            id={`${id}-label`}
             className="block text-xs font-medium text-white leading-snug"
           >
             {label}
-          </label>
+          </span>
           {caption && (
             <p className="text-[11px] text-[#A3A3A3] mt-0.5 leading-snug">
               {caption}
@@ -135,22 +130,17 @@ export default function NumericSlider({
         </div>
       </div>
 
-      <input
+      <ScrollSafeSlider
         id={id}
-        type="range"
         min={min}
         max={max}
         step={step}
         value={value}
         disabled={disabled}
-        style={sliderFillStyle(value, min, max)}
-        onChange={(e) => {
-          const next = Number(e.target.value);
-          if (Number.isFinite(next)) {
-            onChange(next);
-          }
-        }}
-        className="verdict-slider mt-0.5"
+        ariaLabelledBy={`${id}-label`}
+        ariaValueText={unit ? `${value}${unit}` : String(value)}
+        onChange={onChange}
+        className="mt-0.5"
       />
     </div>
   );

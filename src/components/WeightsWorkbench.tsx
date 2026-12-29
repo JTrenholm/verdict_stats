@@ -23,6 +23,7 @@ import { WEIGHTS_PRESETS, cloneWeightsData } from '../data/weightsPresets';
 import VerdictBrandButton from './VerdictBrandButton';
 import WeightsOptionScorer from './WeightsOptionScorer';
 import ClearableInput from './ClearableInput';
+import ScrollSafeSlider from './ScrollSafeSlider';
 
 interface WeightsWorkbenchProps {
   data: WeightsCaseData;
@@ -34,16 +35,6 @@ interface WeightsWorkbenchProps {
   onNew: () => void;
   onSaveToCases: (audit: WeightsAuditResult) => void;
   onOpenFastCall: () => void;
-}
-
-function bidirSliderStyle(step: number): React.CSSProperties {
-  const pct = ((step + 4) / 8) * 100;
-  const start = Math.min(50, pct);
-  const end = Math.max(50, pct);
-  return {
-    '--bidir-start': `${start.toFixed(1)}%`,
-    '--bidir-end': `${end.toFixed(1)}%`,
-  } as React.CSSProperties;
 }
 
 function StepPillEditor({
@@ -1264,27 +1255,21 @@ export default function WeightsWorkbench({
                     />
                   </div>
 
-                  {/* 9-Stop Thumb Slider with Center Zero Tick */}
+                  {/* 9-Stop Scroll-Safe Thumb Slider with Center Zero Tick */}
                   <div className="relative mt-1">
-                    {/* Crisp center 0-tick behind track */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[2px] h-3.5 bg-[#666666]"
-                    />
-                    <input
-                      type="range"
+                    <ScrollSafeSlider
+                      variant="bidir"
                       min={-4}
                       max={4}
                       step={1}
                       value={pair.step}
-                      aria-label={`Compare ${leftName} versus ${rightName}`}
-                      aria-valuetext={pillText}
-                      style={bidirSliderStyle(pair.step)}
-                      onChange={(e) => {
+                      ariaLabel={`Compare ${leftName} versus ${rightName}`}
+                      ariaValueText={pillText}
+                      onChange={(nextStep) => {
                         setHighlightedPairKey(null);
-                        setComparisonStep(pair.pairKey, Number(e.target.value));
+                        setComparisonStep(pair.pairKey, nextStep);
                       }}
-                      className="verdict-bidir-slider relative z-10"
+                      className="relative z-10"
                     />
                     {/* Subtle 9-stop detent dots */}
                     <div
